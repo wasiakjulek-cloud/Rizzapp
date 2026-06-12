@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rizz & Face AI</title>
+
+<style>
+body{
+margin:0;
+font-family: Arial;
+background: linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+color:white;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:15px;
+}
+
+.card{
+background: rgba(255,255,255,0.08);
+backdrop-filter: blur(10px);
+padding:15px;
+border-radius:15px;
+margin:15px 0;
+box-shadow: 0 0 20px rgba(0,0,0,0.3);
+}
+
+h1{
+text-align:center;
+color:#00f5ff;
+text-shadow:0 0 10px #00f5ff;
+}
+
+input, textarea, select{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background: linear-gradient(90deg,#ff00cc,#3333ff);
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.result{
+margin-top:10px;
+padding:10px;
+background: rgba(0,0,0,0.3);
+border-radius:10px;
+white-space:pre-wrap;
+}
+
+.small{
+font-size:12px;
+opacity:0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔥 Rizz & Face AI</h1>
+
+<div class="card">
+<h2>📸 AI Ocena Twarzy (1–10)</h2>
+
+<input type="file" id="img">
+
+<button onclick="analyzeFace()">Oceń twarz AI</button>
+
+<div class="small">
+Analiza: symetria, proporcje, styl, grooming, atrakcyjność społeczna
+</div>
+
+<div id="faceOut" class="result"></div>
+</div>
+
+<div class="card">
+<h2>💬 Rizz Generator</h2>
+
+<textarea id="msg" placeholder="Wklej wiadomość którą dostałeś..."></textarea>
+
+<select id="style">
+<option value="flirt">Flirt 😏</option>
+<option value="funny">Zabawny 😂</option>
+<option value="confident">Pewny siebie 😎</option>
+<option value="calm">Spokojny 🙂</option>
+</select>
+
+<button onclick="rizz()">Generuj odpowiedź</button>
+
+<div id="rizzOut" class="result"></div>
+</div>
+
+</div>
+
+<script>
+
+const API_KEY = "WSTAW_TU_SWOJ_KLUCZ"; // <- ważne
+
+async function analyzeFace(){
+
+let file = document.getElementById("img").files[0];
+if(!file){
+alert("Dodaj zdjęcie");
+return;
+}
+
+let reader = new FileReader();
+reader.onload = async function(){
+
+let base64 = reader.result.split(",")[1];
+
+let prompt = `
+Oceń twarz w skali 1-10 według społecznych standardów atrakcyjności.
+Daj:
+1. wynik 1-10
+2. mocne strony
+3. co poprawić (fryzura, skóra, styl, zdjęcie)
+4. krótki opis jak QOVES/looksmaxing community
+
+Bądź szczery, ale nie obrażający.
+`;
+
+let res = await fetch("https://api.openai.com/v1/chat/completions",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer " + API_KEY
+},
+body:JSON.stringify({
+model:"gpt-4o-mini",
+messages:[
+{
+role:"user",
+content:[
+{type:"text", text: prompt},
+{type:"image_url", image_url:{url:"data:image/jpeg;base64,"+base64}}
+]
+}
+],
+max_tokens:500
+})
+});
+
+let data = await res.json();
+document.getElementById("faceOut").innerText =
+data.choices?.[0]?.message?.content || "Błąd analizy";
+};
+
+reader.readAsDataURL(file);
+}
+
+function rizz(){
+
+let msg = document.getElementById("msg").value;
+let style = document.getElementById("style").value;
+
+let prompts = {
+flirt:"Odpowiedz flirtująco, pewnie i lekko zabawnie.",
+funny:"Odpowiedz bardzo zabawnie i kreatywnie.",
+confident:"Odpowiedz pewnie siebie, krótko i mocno.",
+calm:"Odpowiedz spokojnie i neutralnie."
+};
+
+let out = [
+"🔥 Odpowiedź AI:",
+"(Tu można podłączyć API — mogę dodać wersję 2 z AI generacją)",
+"",
+"Styl: " + style,
+"Twoja wiadomość: " + msg
+].join("\n");
+
+document.getElementById("rizzOut").innerText = out;
+}
+
+</script>
+
+</body>
+</html>
